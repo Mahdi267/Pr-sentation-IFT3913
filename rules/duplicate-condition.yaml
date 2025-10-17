@@ -1,0 +1,23 @@
+rules:
+  - id: java-duplicate-condition
+    pattern-either:
+      - patterns:
+          - pattern: |
+              if ($COND) {
+                ...
+              } else if ($COND) {
+                ...
+              }
+    message: |
+      Condition dupliquee detectee : le else if a la meme condition que le if.
+      Cette branche sera jamais executee.
+      
+      Exemple problematique :
+        if (age < 18) {
+          ...
+        } else if (age < 18) {  // Impossible !
+          ...
+        }
+    languages: [java]
+    severity: WARNING
+    cwe: "CWE-561: Dead Code"

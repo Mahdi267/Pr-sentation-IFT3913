@@ -1,0 +1,22 @@
+rules:
+  - id: java-sql-injection
+    pattern-either:
+      - patterns:
+          - pattern: |
+              String query = $STRING + ... + $VAR + ...;
+              ...
+              $STMT.executeQuery($VAR);
+          - metavariable-pattern:
+              metavariable: $VAR
+              patterns:
+                - pattern-either:
+                    - pattern: $INPUT
+                    - pattern: request.getParameter(...)
+      - pattern: |
+          $STMT.executeQuery($STRING + $VAR);
+      - pattern: |
+          $STMT.executeUpdate($STRING + $VAR);
+    message: "Injection SQL détectée - utilisation de concaténation de chaînes dans une requête SQL"
+    languages: [java]
+    severity: ERROR
+    cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
